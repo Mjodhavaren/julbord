@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a3162b">
+<title>Julbord 2026 – vem tar med vad?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --lingon: #a3162b;
+    --lingon-dark: #7c0f20;
+    --gran: #1f4a36;
+    --saffran: #f4b82e;
+    --saffran-soft: #fdf0c8;
+    --duk: #fffdf9;
+    --ink: #2a1a1c;
+    --dim: #7a6c6d;
+    --line: #eadfdc;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--duk);
+    color: var(--ink);
+    font: 400 17px/1.4 "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--gran); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Rutig duk – sidans kännetecken */
+  .cloth {
+    background-color: var(--lingon);
+    background-image:
+      linear-gradient(90deg, rgba(255,255,255,.22) 50%, transparent 50%),
+      linear-gradient(rgba(255,255,255,.22) 50%, transparent 50%);
+    background-size: 36px 36px;
+    color: #fff;
+  }
+  .wrap { max-width: 600px; margin: 0 auto; padding: 0 16px; }
+
+  /* ---------- Välj person ---------- */
+  #pick { min-height: 100dvh; display: flex; flex-direction: column; }
+  #pick .cloth { padding: 56px 0 40px; }
+  #pick h1 {
+    margin: 0; font-weight: 800; font-size: clamp(44px, 14vw, 76px);
+    line-height: .92; letter-spacing: -.03em;
+    text-shadow: 0 2px 0 var(--lingon-dark);
+  }
+  #pick .cloth p { margin: 14px 0 0; font-size: 19px; font-weight: 600; text-shadow: 0 1px 0 var(--lingon-dark); }
+  .people { display: grid; gap: 10px; padding: 24px 0 40px; }
+  .people h2 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+  .people button {
+    text-align: left; padding: 18px 20px; font-size: 24px; font-weight: 800;
+    background: #fff; border: 2px solid var(--ink); border-radius: var(--radius);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .people button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* ---------- Listan ---------- */
+  header.cloth { padding: 14px 0; position: sticky; top: 0; z-index: 5; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  header h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 2px 0 var(--lingon-dark); }
+  #switch {
+    background: #fff; color: var(--ink); border: 0; border-radius: 999px;
+    padding: 7px 14px; font-weight: 600; font-size: 15px; white-space: nowrap;
+  }
+
+  .summary { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 0 4px; margin: 0; list-style: none; }
+  .summary li { font-size: 14px; padding: 4px 10px; border-radius: 999px; background: #f3ebe8; }
+  .summary li b { font-weight: 800; }
+  .summary li.me { background: var(--gran); color: #fff; }
+  .summary li.free { background: var(--saffran-soft); box-shadow: inset 0 0 0 1.5px var(--saffran); }
+
+  .toggle { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0 4px; border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
+  .toggle button { border: 0; background: #fff; padding: 11px 8px; font-weight: 600; }
+  .toggle button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  section.cat h2 {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 26px 0 0; padding-bottom: 6px; border-bottom: 2px solid var(--ink);
+    font-size: 21px; font-weight: 800; letter-spacing: -.01em;
+  }
+  section.cat h2 small { font-size: 14px; font-weight: 400; color: var(--dim); }
+  ul.items { list-style: none; margin: 0; padding: 0; }
+
+  li.item { border-bottom: 1px solid var(--line); }
+  li.item.free { background: var(--saffran-soft); box-shadow: inset 5px 0 0 var(--saffran); }
+  .row { display: flex; align-items: center; gap: 10px; padding: 10px 6px 10px 10px; min-height: 56px; }
+  .check {
+    flex: none; width: 30px; height: 30px; border-radius: 8px; border: 2px solid var(--gran);
+    background: #fff; display: grid; place-items: center; padding: 0;
+  }
+  .check svg { width: 18px; height: 18px; opacity: 0; }
+  .check[aria-checked="true"] { background: var(--gran); }
+  .check[aria-checked="true"] svg { opacity: 1; }
+  .spacer { flex: none; width: 30px; }
+  .text { flex: 1; min-width: 0; }
+  .name { font-weight: 600; overflow-wrap: anywhere; }
+  .comment { font-size: 14px; color: var(--dim); overflow-wrap: anywhere; }
+  .who { flex: none; font-size: 14px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #f3ebe8; }
+  .who.me { background: var(--gran); color: #fff; }
+  .take {
+    flex: none; background: var(--ink); color: #fff; border: 0; border-radius: 999px;
+    padding: 8px 14px; font-size: 15px; font-weight: 600;
+  }
+  .more {
+    flex: none; width: 36px; height: 36px; border: 0; background: none; border-radius: 8px;
+    font-size: 22px; line-height: 1; color: var(--dim);
+  }
+  li.item.done .name { text-decoration: line-through; }
+  li.item.done .text, li.item.done .who { opacity: .45; }
+  li.item.done { background: #f6f3f2; }
+
+  .panel { padding: 4px 10px 14px 50px; display: grid; gap: 10px; }
+  .panel label { display: grid; gap: 4px; font-size: 14px; color: var(--dim); }
+  .panel .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=text], select {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; font-size: 16px;
+  }
+  .btn { border: 1.5px solid var(--ink); background: #fff; border-radius: 8px; padding: 9px 14px; font-weight: 600; font-size: 15px; }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn.danger { border-color: var(--lingon); color: var(--lingon); }
+  .btn.danger.armed { background: var(--lingon); color: #fff; }
+
+  .empty { padding: 28px 0; color: var(--dim); }
+  .empty button { margin-top: 10px; }
+
+  #add { margin: 34px 0 60px; padding: 16px; border: 2px solid var(--ink); border-radius: var(--radius); display: grid; gap: 10px; }
+  #add h2 { margin: 0; font-size: 21px; font-weight: 800; }
+  #add p { margin: 0; font-size: 14px; color: var(--dim); }
+  #add .checkline { display: flex; align-items: center; gap: 8px; }
+  #add .checkline input { width: 20px; height: 20px; accent-color: var(--gran); }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 15px;
+    max-width: calc(100% - 32px); z-index: 10;
+  }
+</style>
+</head>
+<body>
+
+<!-- Välj vem du är -->
+<main id="pick" hidden>
+  <div class="cloth"><div class="wrap">
+    <h1>Julbord<br>2026</h1>
+    <p>Vem tar med vad?</p>
+  </div></div>
+  <div class="wrap people">
+    <h2>Vem är du?</h2>
+    <div id="people" class="people" style="padding:0"></div>
+  </div>
+</main>
+
+<!-- Listan -->
+<div id="app" hidden>
+  <header class="cloth"><div class="wrap">
+    <h1>Julbord 2026</h1>
+    <button id="switch" type="button"></button>
+  </div></header>
+
+  <div class="wrap">
+    <ul class="summary" id="summary" aria-label="Antal per person"></ul>
+
+    <div class="toggle" role="group" aria-label="Visa">
+      <button type="button" id="showAll" aria-pressed="true">Alla</button>
+      <button type="button" id="showMine" aria-pressed="false">Bara mina</button>
+    </div>
+
+    <div id="list" aria-live="polite"></div>
+
+    <form id="add" autocomplete="off">
+      <h2>Lägg till något</h2>
+      <p>Saknas något på listan? Lägg till det här, så ser alla det.</p>
+      <input type="text" id="addName" maxlength="80" placeholder="Vad ska med? T.ex. Rödkål" required aria-label="Vad ska med?">
+      <select id="addCat" aria-label="Kategori"></select>
+      <input type="text" id="addComment" maxlength="200" placeholder="Kommentar (valfritt)" aria-label="Kommentar">
+      <label class="checkline"><input type="checkbox" id="addMine"> Jag tar den</label>
+      <button class="btn primary" type="submit">Lägg till</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" role="status" hidden></div>
+
+<script>
+const SUPABASE_URL = "https://vmmqopnuhwzjuptfawoa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0ODaIx1Ce_Uxyr39vvm_9w_ShK1Gr8y";
+const PEOPLE = ["Lina", "Sanna", "Dick", "Ann", "Tobbe"];
+const CATEGORIES = ["Kalla rätter", "Varma rätter", "Övriga tillbehör", "Dryck", "Sötsaker", "Övrigt"];
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+let me = null, onlyMine = false, items = [], openId = null, loaded = false, renderPending = false;
+
+/* ---------- Små hjälpare ---------- */
+function store(key, val) {
+  try {
+    if (val === undefined) return localStorage.getItem(key);
+    if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val);
+  } catch (e) { return null; }
+}
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const kid of kids) if (kid != null) n.append(kid);
+  return n;
+}
+let toastTimer;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 4000);
+}
+const FAIL = "Det gick inte att spara. Kontrollera uppkopplingen och försök igen.";
+
+/* ---------- Data ---------- */
+async function load() {
+  const { data, error } = await db.from("items").select("*").order("sort").order("created_at");
+  if (error) { if (!loaded) toast("Listan kunde inte hämtas. Kontrollera uppkopplingen."); return; }
+  items = data; loaded = true; render();
+}
+async function save(id, patch) {
+  const it = items.find(i => i.id === id);
+  if (it) { Object.assign(it, patch); if ("responsible" in patch) it.done = false; render(true); }
+  const { error } = await db.from("items").update(patch).eq("id", id);
+  if (error) toast(FAIL);
+  load();
+}
+async function remove(id) {
+  items = items.filter(i => i.id !== id); openId = null; render(true);
+  const { error } = await db.from("items").delete().eq("id", id);
+  if (error) toast(FAIL); else toast("Borttagen");
+  load();
+}
+
+/* ---------- Rendering ---------- */
+function editing() {
+  const a = document.activeElement;
+  return a && a.tagName === "INPUT" && $("list").contains(a);
+}
+function render(force) {
+  if (!me) return;
+  if (!force && editing()) { renderPending = true; return; }
+  renderPending = false;
+
+  // Sammanställning
+  const sum = $("summary"); sum.replaceChildren();
+  for (const p of PEOPLE) {
+    const mine = items.filter(i => i.responsible === p);
+    const done = mine.filter(i => i.done).length;
+    sum.append(el("li", { class: p === me ? "me" : "" }, p + " ", el("b", null, String(mine.length)),
+      mine.length ? ` (${done} klara)` : ""));
+  }
+  const free = items.filter(i => !i.responsible).length;
+  sum.append(el("li", { class: "free" }, "Lediga ", el("b", null, String(free))));
+
+  $("showAll").setAttribute("aria-pressed", String(!onlyMine));
+  $("showMine").setAttribute("aria-pressed", String(onlyMine));
+
+  const list = $("list"); list.replaceChildren();
+  if (!loaded) { list.append(el("p", { class: "empty" }, "Hämtar listan…")); return; }
+
+  const shown = onlyMine ? items.filter(i => i.responsible === me) : items;
+  if (onlyMine && !shown.length) {
+    list.append(el("div", { class: "empty" },
+      "Du har inte tagit något än. Titta på hela listan och välj något av det som är ledigt.",
+      el("br"), el("button", { class: "btn", type: "button", onclick: () => setFilter(false) }, "Visa alla")));
+    return;
+  }
+  for (const cat of CATEGORIES) {
+    const rows = shown.filter(i => i.category === cat);
+    if (!rows.length) continue;
+    const freeHere = rows.filter(i => !i.responsible).length;
+    const note = onlyMine ? `${rows.filter(i => i.done).length} av ${rows.length} klara`
+                          : (freeHere ? `${freeHere} lediga` : "allt är taget");
+    list.append(el("section", { class: "cat" },
+      el("h2", null, cat, el("small", null, note)),
+      el("ul", { class: "items" }, ...rows.map(row))));
+  }
+}
+
+function row(it) {
+  const mine = it.responsible === me;
+  const li = el("li", { class: "item" + (it.responsible ? "" : " free") + (it.done ? " done" : "") });
+
+  const r = el("div", { class: "row" });
+  if (mine) {
+    const c = el("button", { class: "check", type: "button", role: "checkbox", "aria-checked": String(it.done),
+      "aria-label": `${it.name} klar`, onclick: () => save(it.id, { done: !it.done }) });
+    c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    r.append(c);
+  } else r.append(el("span", { class: "spacer" }));
+
+  r.append(el("div", { class: "text" },
+    el("div", { class: "name" }, it.name),
+    it.comment ? el("div", { class: "comment" }, it.comment) : null));
+
+  if (it.responsible) r.append(el("span", { class: "who" + (mine ? " me" : "") }, mine ? "Du" : it.responsible));
+  else r.append(el("button", { class: "take", type: "button", onclick: () => save(it.id, { responsible: me }) }, "Jag tar den"));
+
+  r.append(el("button", { class: "more", type: "button", "aria-label": `Ändra ${it.name}`,
+    "aria-expanded": String(openId === it.id),
+    onclick: () => { openId = openId === it.id ? null : it.id; render(true); } }, "⋯"));
+  li.append(r);
+
+  if (openId === it.id) li.append(panel(it));
+  return li;
+}
+
+function panel(it) {
+  const sel = el("select", { onchange: e => save(it.id, { responsible: e.target.value || null }) },
+    el("option", { value: "" }, "Ingen (ledig)"),
+    ...PEOPLE.map(p => el("option", { value: p, selected: it.responsible === p }, p)));
+  const input = el("input", { type: "text", maxlength: "200", value: it.comment, placeholder: "T.ex. glutenfri, räcker till 10" });
+  const commit = () => { const v = input.value.trim(); if (v !== it.comment) save(it.id, { comment: v }); else if (renderPending) render(true); };
+  input.addEventListener("blur", () => setTimeout(commit, 0));
+  input.addEventListener("keydown", e => { if (e.key === "Enter") input.blur(); });
+
+  const del = el("button", { class: "btn danger", type: "button" }, "Ta bort från listan");
+  del.addEventListener("click", () => {
+    if (del.classList.contains("armed")) return remove(it.id);
+    del.classList.add("armed"); del.textContent = "Tryck igen för att ta bort";
+    setTimeout(() => { del.classList.remove("armed"); del.textContent = "Ta bort från listan"; }, 4000);
+  });
+
+  return el("div", { class: "panel" },
+    el("label", null, "Ansvarig", sel),
+    el("label", null, "Kommentar", input),
+    el("div", { class: "actions" },
+      el("button", { class: "btn primary", type: "button", onclick: () => { openId = null; render(true); } }, "Klar"), del));
+}
+
+/* ---------- Person och filter ---------- */
+function setFilter(v) { onlyMine = v; store("julbord.mine", v ? "1" : null); openId = null; render(true); }
+function setMe(name) {
+  me = name; store("julbord.me", name);
+  $("pick").hidden = !!name; $("app").hidden = !name;
+  if (name) { $("switch").textContent = `${name} · byt`; window.scrollTo(0, 0); render(true); }
+}
+
+for (const p of PEOPLE) $("people").append(el("button", { type: "button", onclick: () => setMe(p) }, p));
+for (const c of CATEGORIES) $("addCat").append(el("option", { value: c }, c));
+$("addCat").value = "Övrigt";
+$("switch").addEventListener("click", () => setMe(null));
+$("showAll").addEventListener("click", () => setFilter(false));
+$("showMine").addEventListener("click", () => setFilter(true));
+
+$("add").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("addName").value.trim();
+  if (!name) return;
+  const { error } = await db.from("items").insert({
+    name, category: $("addCat").value, comment: $("addComment").value.trim(),
+    responsible: $("addMine").checked ? me : null, created_by: me });
+  if (error) return toast(FAIL);
+  $("addName").value = ""; $("addComment").value = ""; $("addMine").checked = false;
+  toast("Tillagd"); load();
+});
+
+/* ---------- Start ---------- */
+onlyMine = store("julbord.mine") === "1";
+const saved = store("julbord.me");
+setMe(PEOPLE.includes(saved) ? saved : null);
+load();
+db.channel("items").on("postgres_changes", { event: "*", schema: "public", table: "items" }, load).subscribe();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+setInterval(() => { if (!document.hidden) load(); }, 30000);
+</script>
+</body>
+</html>
