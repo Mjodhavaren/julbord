@@ -79,7 +79,12 @@
   .summary li.me { background: var(--gran); color: #fff; }
   .summary li.free { background: var(--saffran-soft); box-shadow: inset 0 0 0 1.5px var(--saffran); }
 
-  .toggle { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0 4px; border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
+  .bar { display: flex; gap: 10px; align-items: stretch; margin: 12px 0 4px; }
+  #openAdd {
+    flex: none; background: var(--gran); color: #fff; border: 2px solid var(--gran);
+    border-radius: var(--radius); padding: 0 14px; font-weight: 600; white-space: nowrap;
+  }
+  .toggle { flex: 1; display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
   .toggle button { border: 0; background: #fff; padding: 11px 8px; font-weight: 600; }
   .toggle button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 
@@ -133,7 +138,17 @@
   .empty { padding: 28px 0; color: var(--dim); }
   .empty button { margin-top: 10px; }
 
-  #add { margin: 34px 0 60px; padding: 16px; border: 2px solid var(--ink); border-radius: var(--radius); display: grid; gap: 10px; }
+  #list { padding-bottom: 60px; }
+  dialog#addDialog {
+    width: min(440px, calc(100% - 24px)); padding: 0; border: 2px solid var(--ink);
+    border-radius: var(--radius); background: var(--duk); color: var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  dialog#addDialog::backdrop { background: rgba(42, 26, 28, .55); }
+  #add { padding: 18px 16px 16px; display: grid; gap: 10px; }
+  #add .buttons { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 4px; }
+  #add .btn { padding: 12px 14px; font-size: 16px; }
+  #add .btn.primary { background: var(--gran); border-color: var(--gran); }
   #add h2 { margin: 0; font-size: 21px; font-weight: 800; }
   #add p { margin: 0; font-size: 14px; color: var(--dim); }
   #add .checkline { display: flex; align-items: center; gap: 8px; }
@@ -170,24 +185,33 @@
   <div class="wrap">
     <ul class="summary" id="summary" aria-label="Antal per person"></ul>
 
-    <div class="toggle" role="group" aria-label="Visa">
-      <button type="button" id="showAll" aria-pressed="true">Alla</button>
-      <button type="button" id="showMine" aria-pressed="false">Bara mina</button>
+    <div class="bar">
+      <div class="toggle" role="group" aria-label="Visa">
+        <button type="button" id="showAll" aria-pressed="true">Alla</button>
+        <button type="button" id="showMine" aria-pressed="false">Bara mina</button>
+      </div>
+      <button type="button" id="openAdd">+ Lägg till</button>
     </div>
 
     <div id="list" aria-live="polite"></div>
 
+  </div>
+</div>
+
+<dialog id="addDialog" aria-labelledby="addTitle">
     <form id="add" autocomplete="off">
-      <h2>Lägg till något</h2>
+      <h2 id="addTitle">Lägg till något</h2>
       <p>Saknas något på listan? Lägg till det här, så ser alla det.</p>
       <input type="text" id="addName" maxlength="80" placeholder="Vad ska med? T.ex. Rödkål" required aria-label="Vad ska med?">
       <select id="addCat" aria-label="Kategori"></select>
       <input type="text" id="addComment" maxlength="200" placeholder="Kommentar (valfritt)" aria-label="Kommentar">
       <label class="checkline"><input type="checkbox" id="addMine"> Jag tar den</label>
-      <button class="btn primary" type="submit">Lägg till</button>
+      <div class="buttons">
+        <button class="btn" type="button" id="closeAdd">Avbryt</button>
+        <button class="btn primary" type="submit">Lägg till</button>
+      </div>
     </form>
-  </div>
-</div>
+</dialog>
 
 <div id="toast" role="status" hidden></div>
 
@@ -358,6 +382,9 @@ $("switch").addEventListener("click", () => setMe(null));
 $("showAll").addEventListener("click", () => setFilter(false));
 $("showMine").addEventListener("click", () => setFilter(true));
 
+$("openAdd").addEventListener("click", () => { $("addDialog").showModal(); $("addName").focus(); });
+$("closeAdd").addEventListener("click", () => $("addDialog").close());
+$("addDialog").addEventListener("click", e => { if (e.target === $("addDialog")) $("addDialog").close(); });
 $("add").addEventListener("submit", async e => {
   e.preventDefault();
   const name = $("addName").value.trim();
@@ -367,7 +394,7 @@ $("add").addEventListener("submit", async e => {
     responsible: $("addMine").checked ? me : null, created_by: me });
   if (error) return toast(FAIL);
   $("addName").value = ""; $("addComment").value = ""; $("addMine").checked = false;
-  toast("Tillagd"); load();
+  $("addDialog").close(); toast("Tillagd"); load();
 });
 
 /* ---------- Start ---------- */
