@@ -124,7 +124,7 @@
   li.item.done .text, li.item.done .who { opacity: .45; }
   li.item.done { background: #f6f3f2; }
 
-  .panel { padding: 4px 10px 14px 50px; display: grid; gap: 10px; }
+  .panel { padding: 4px 10px 14px 10px; display: grid; gap: 10px; }
   .panel label { display: grid; gap: 4px; font-size: 14px; color: var(--dim); }
   .panel .actions { display: flex; gap: 8px; flex-wrap: wrap; }
   input[type=text], select {
@@ -383,12 +383,12 @@ function row(it) {
   const li = el("li", { class: "item" + (it.responsible ? "" : " free") + (it.done ? " done" : "") });
 
   const r = el("div", { class: "row" });
-  if (mine) {
+  if (mine && onlyMine) {
     const c = el("button", { class: "check", type: "button", role: "checkbox", "aria-checked": String(it.done),
       "aria-label": `${it.name} klar`, onclick: () => save(it.id, { done: !it.done }) });
     c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     r.append(c);
-  } else r.append(el("span", { class: "spacer" }));
+  }
 
   r.append(el("div", { class: "text" },
     el("div", { class: "name" }, it.name),
