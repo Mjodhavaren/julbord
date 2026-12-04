@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#a3162b">
-<title>Julbord 2026 – vem tar med vad?</title>
+<title>Julafton 2026 – vem tar med vad?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
@@ -159,6 +159,65 @@
     background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 15px;
     max-width: calc(100% - 32px); z-index: 10;
   }
+
+  /* ---------- Jul ---------- */
+  body {
+    background-color: #123524;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.5) 1.5px, transparent 2px),
+      radial-gradient(circle, rgba(255,255,255,.28) 1px, transparent 1.5px);
+    background-size: 90px 90px, 55px 55px;
+    background-position: 0 0, 27px 33px;
+    background-attachment: fixed;
+  }
+  .cloth { position: relative; overflow: hidden; }
+  .cloth > .wrap { position: relative; z-index: 1; }
+  .cloth::after {
+    content: ""; position: absolute; inset: -120px 0 0 0; pointer-events: none;
+    background-image:
+      radial-gradient(circle, #fff 2.5px, transparent 3px),
+      radial-gradient(circle, rgba(255,255,255,.8) 1.5px, transparent 2px),
+      radial-gradient(circle, rgba(255,255,255,.9) 2px, transparent 2.5px);
+    background-size: 120px 120px, 70px 70px, 95px 95px;
+    background-position: 10px 0, 40px 30px, 70px 60px;
+    animation: snow 9s linear infinite;
+  }
+  @keyframes snow { to { transform: translateY(120px); } }
+  .cloth h1, #pick h1, header h1 { font-family: "Mountains of Christmas", "Bricolage Grotesque", serif; font-weight: 700; letter-spacing: 0; }
+  header h1 { font-size: 32px; }
+  #pick h1 { font-size: clamp(58px, 18vw, 96px); line-height: .9; }
+  section.cat h2 { font-family: "Mountains of Christmas", "Bricolage Grotesque", serif; font-size: 27px; letter-spacing: 0; border-bottom-color: var(--lingon); color: var(--lingon-dark); }
+  section.cat h2 small { font-family: "Bricolage Grotesque", system-ui, sans-serif; }
+
+  /* Ljusslinga */
+  .lights {
+    height: 22px; position: relative; z-index: 4;
+    background:
+      radial-gradient(circle at 14px 12px, #ffd34d 5px, rgba(255,211,77,.35) 6px, transparent 10px) 0 0 / 112px 22px repeat-x,
+      radial-gradient(circle at 14px 12px, #ff5a5f 5px, rgba(255,90,95,.35) 6px, transparent 10px) 28px 0 / 112px 22px repeat-x,
+      radial-gradient(circle at 14px 12px, #6fe08a 5px, rgba(111,224,138,.35) 6px, transparent 10px) 56px 0 / 112px 22px repeat-x,
+      radial-gradient(circle at 14px 12px, #fff 5px, rgba(255,255,255,.35) 6px, transparent 10px) 84px 0 / 112px 22px repeat-x,
+      linear-gradient(#0b2418, #0b2418) 0 3px / 100% 2px no-repeat;
+    animation: twinkle 2.4s ease-in-out infinite alternate;
+  }
+  #app .lights { position: sticky; top: 60px; }
+  @keyframes twinkle { from { filter: brightness(.8); } to { filter: brightness(1.25); } }
+
+  /* Listan ligger på ett ljust ark mot granen */
+  #app > .wrap {
+    background: var(--duk); width: calc(100% - 20px); margin: 8px auto 28px;
+    border-radius: 16px; padding: 2px 14px 0; box-shadow: 0 0 0 3px var(--saffran);
+  }
+  #list { padding-bottom: 28px; }
+  #pick .people h2 { color: #fff; font-family: "Mountains of Christmas", serif; font-size: 30px; }
+  .people button { border-color: #0b2418; box-shadow: 4px 4px 0 var(--saffran); }
+  .people button::before { content: "⭐ "; }
+  .people button:active { box-shadow: 1px 1px 0 var(--saffran); }
+  #openAdd { background: var(--lingon); border-color: var(--lingon); }
+  .toggle button[aria-pressed="true"] { background: var(--gran); }
+  .toggle { border-color: var(--gran); }
+  .take { background: var(--lingon); }
+  @media (prefers-reduced-motion: reduce) { .cloth::after, .lights { animation: none; } }
 </style>
 </head>
 <body>
@@ -166,9 +225,10 @@
 <!-- Välj vem du är -->
 <main id="pick" hidden>
   <div class="cloth"><div class="wrap">
-    <h1>Julbord<br>2026</h1>
-    <p>Vem tar med vad?</p>
+    <h1>Julafton<br>2026</h1>
+    <p>🎄 Vem tar med vad till julbordet?</p>
   </div></div>
+  <div class="lights" aria-hidden="true"></div>
   <div class="wrap people">
     <h2>Vem är du?</h2>
     <div id="people" class="people" style="padding:0"></div>
@@ -178,9 +238,10 @@
 <!-- Listan -->
 <div id="app" hidden>
   <header class="cloth"><div class="wrap">
-    <h1>Julbord 2026</h1>
+    <h1>Julafton 2026</h1>
     <button id="switch" type="button"></button>
   </div></header>
+  <div class="lights" aria-hidden="true"></div>
 
   <div class="wrap">
     <ul class="summary" id="summary" aria-label="Antal per person"></ul>
@@ -220,6 +281,7 @@ const SUPABASE_URL = "https://vmmqopnuhwzjuptfawoa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0ODaIx1Ce_Uxyr39vvm_9w_ShK1Gr8y";
 const PEOPLE = ["Lina", "Sanna", "Dick", "Ann", "Tobbe"];
 const CATEGORIES = ["Kalla rätter", "Varma rätter", "Övriga tillbehör", "Dryck", "Sötsaker", "Övrigt"];
+const ICONS = { "Kalla rätter": "🐟", "Varma rätter": "🍲", "Övriga tillbehör": "🧀", "Dryck": "🍷", "Sötsaker": "🍬", "Övrigt": "🎁" };
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
@@ -311,7 +373,7 @@ function render(force) {
     const note = onlyMine ? `${rows.filter(i => i.done).length} av ${rows.length} klara`
                           : (freeHere ? `${freeHere} lediga` : "allt är taget");
     list.append(el("section", { class: "cat" },
-      el("h2", null, cat, el("small", null, note)),
+      el("h2", null, el("span", null, ICONS[cat] + " " + cat), el("small", null, note)),
       el("ul", { class: "items" }, ...rows.map(row))));
   }
 }
